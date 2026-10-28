@@ -47,8 +47,9 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
   # Be careful when running this function on Linux distributions:
    # The "sf" package needs GDAL (>= 2.0.1), GEOS (>= 3.4.0) and PROJ (>= 4.8.0) as dependency.
    # Please install them with the appropriate functions on the terminal first.
-    # For Ubuntu : sudo apt -y update && apt install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev
+   # For Ubuntu : sudo apt -y update && sudo apt install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev
    # For more details, please refer to the sf repository: https://r-spatial.github.io/sf/
+   # The package cmake is also needed : sudo apt install cmake
 
 
 
