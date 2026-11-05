@@ -1,5 +1,5 @@
 ###################################################################
-######### Correspondance des sites POP aux stations MF ############
+########### Correspondence of POP sites to MF stations ############
 ###################################################################
 
 
@@ -11,24 +11,22 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
   # Description ####
   ##################
 
-  # This function calculates the distance between each POP sites and the three nearest MF weather stations.
-
-  # The object returned with this function is one of the arguments used in Extraction_POP_MF_quot and Extraction_POP_MF_hor.
-
+  # This function calculates the distance between each observation site and MF weather stations and rank them.
+  # Returns a dataframe combining the two arguments. This object is needed for Extraction_POP_MF_daily() and Extraction_POP_MF_hourly().
 
   ################
   ## Arguments ###
   ################
 
   # stations_MF : a dataframe containing information about MF station locations. Obtained from https://meteo.data.gouv.fr/
-    # Must contain at least 4 columns named:
+    # Must contain at least 4 columns:
       # - "id"
       # - "nom"
       # - "lon" (in WGS 84)
       # - "lat" (in WGS 84)
 
   # POP_sites : a dataframe compiling all POP sites.
-   # Must contain at least 2 columns, named:
+   # Must contain at least 2 columns:
       # - "x_wgs" (in WGS84)
       # - "y_wgs" (in WGS84)
 
@@ -45,12 +43,11 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
   ############
 
   # Be careful when running this function on Linux distributions:
-   # The "sf" package needs GDAL (>= 2.0.1), GEOS (>= 3.4.0) and PROJ (>= 4.8.0) as dependency.
-   # Please install them with the appropriate functions on the terminal first.
-   # For Ubuntu : sudo apt -y update && sudo apt install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev
-   # For more details, please refer to the sf repository: https://r-spatial.github.io/sf/
-   # The package cmake is also needed : sudo apt install cmake
-
+  # The "sf" package needs GDAL (>= 2.0.1), GEOS (>= 3.4.0) and PROJ (>= 4.8.0) as dependency.
+  # Please install them with the appropriate functions on the terminal first.
+  # For Ubuntu : sudo apt -y update && sudo apt install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev
+  # For more details, please refer to the sf repository: https://r-spatial.github.io/sf/
+  # The package cmake is also needed : sudo apt install cmake
 
 
   # Packages ####
@@ -110,8 +107,7 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
                                                                                   paste("dist", 2, sep = "_"),
                                                                                   paste("id", 3, sep = "_"),
                                                                                   paste("nom", 3, sep = "_"),
-                                                                                  paste("dist", 3, sep = "_")
-  )
+                                                                                  paste("dist", 3, sep = "_"))
 
   POP_sites_coords <- as.data.frame(POP_sites_coords)
   POP_sites_coords$id_1 <- paste(POP_sites_coords$id_1)
@@ -122,20 +118,20 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
 
 
 
-# ##############
-# # Example ####
-# ##############
+###############
+## Example ####
+###############
 #
-# setwd("~/")
+#setwd("~/")
 #
-# # Loading data
-# stations_MF <- read.csv("liste-stations_ouvertes.csv", colClasses = c(id= "character"))[,c("id", "nom", "lon", "lat")]
+## Loading data
+#stations_MF <- read.csv("liste-stations_ouvertes.csv", colClasses = c(id= "character"))[,c("id", "nom", "lon", "lat")]
 #
-# POP_sites <- read.csv("Modélisaction/SHF/Data/20251215_sites_hdf.csv", sep =";")[,c("id", "code_dep", "x_wgs", "y_wgs")]
+#POP_sites <- read.csv("20251215_sites_hdf.csv", sep =";")[,c("id", "x_wgs", "y_wgs")]
 #
-# # run
-# POP_sites_MF <- CORR_POP_sites_MF(stations_MF, POP_sites)
-# POP_sites_MF
+## run
+#POP_sites_MF <- CORR_POP_sites_MF(stations_MF, POP_sites)
+#POP_sites_MF
 #
-# write.csv(POP_sites_MF[,c("id", "code_dep", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")],
-#           "Modélisaction/SHF/Scripts/Functions/Cleaned/POP_sites_MF.csv", row.names = F)
+#write.csv(POP_sites_MF[,c("id", "code_dep", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")],
+#         "Modélisaction/SHF/Scripts/Functions/Cleaned/POP_sites_MF.csv", row.names = F)
