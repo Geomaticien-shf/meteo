@@ -12,20 +12,20 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
   # Description ####
   ##################
 
-  # This function extract daily meteorological conditions from the CHELSA database.
+  # This function extracts daily meteorological conditions from the CHELSA database.
 
 
   ################
   ## Arguments ###
   ################
 
-  # POP_obs_completed : a dataframe obtained from Geonature containing observations made as part of POP protocols.
-    # Must at least contain two columns named :
+  # POP_obs_completed: a dataframe obtained from Geonature containing observations made as part of POP protocols.
+    # Must contain at least two columns:
       # - "id" which indicates the place of observation
       # - "date_passage" which provides the date of the observation at the YYYY-MM-DD format.
 
   # POP_sites : a dataframe compiling all POP sites.
-  # Must at least contain three columns named :
+  # Must contain at least three columns:
       # - "id" (that match with the id format of POP_obs_completed argument)
       # - "x_wgs" (in WGS84)
       # - "y_wgs" (in WGS84)
@@ -41,6 +41,15 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
   # Please note that although "pr" is biais corrected and seems more suitable, this variable is not available after 2019 so we used here "prec".
 
 
+  ############
+  # Warnings #
+  ############
+
+  # To install the package Rchelsa R need GIT.
+  # Please first install git.exe from https://git-scm.com/install/windows (or sudo apt-get install git for Ubuntu)
+  # Then provide the path in R options:
+  #   “Tools” -> “Global Options” -> “Git / SVN” -> Provide Git executable directory
+
 
   # Packages ####
   requiredPackages <-  c('devtools','terra','cli', 'lubridate')
@@ -49,8 +58,6 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
     library(p,character.only = TRUE)
   }
 
-  # Install git.exe from https://git-scm.com/install/windows
-  # Then provide the path in R options: "Tools" -> "Global Options" -> "Git / SVN" -> Provide Git executable directory
   if(!require("Rchelsa",character.only = TRUE)) install_git("https://gitlabext.wsl.ch/karger/rchelsa.git")
   library("Rchelsa",character.only = TRUE)
 
@@ -104,18 +111,18 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
 
 
 
-# ##############
-# # Example ####
-# ##############
+###############
+## Example ####
+###############
 #
-# setwd("~/")
+#setwd("~/")
 #
-# # Loading data
-# POP_obs_completed <- read.csv("20251215_donnees_hdf.csv", sep =";")[,c("id", "date_passage")]
+## Loading data
+#POP_obs_completed <- read.csv("20251215_donnees_hdf.csv", sep =";")[,c("id", "date_passage")]
 #
 #
-# POP_sites <- read.csv("20251215_sites_hdf.csv", sep = ";")[,c("id", "x_wgs", "y_wgs")]
+#POP_sites <- read.csv("20251215_sites_hdf.csv", sep = ";")[,c("id", "x_wgs", "y_wgs")]
 #
-# # run
-# tb_CHELSA <- Extraction_POP_CHELSA(POP_obs_completed, POP_sites)
-# tb_CHELSA
+## run
+#tb_CHELSA <- Extraction_POP_CHELSA(POP_obs_completed, POP_sites)
+#tb_CHELSA
