@@ -1,8 +1,6 @@
 ###################################################################
-############### Extraction of hourly weather data #################
+################## MF data extraction (hourly) ####################
 ###################################################################
-
-
 
 
 ## function ####
@@ -15,7 +13,6 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
   ##################
 
   # This function extracts the closest hourly weather data available from each POP observation provided. Only run for observations made after 2019.
-
   # This function return a dataframe combining POP_obs and weather data.
 
 
@@ -23,17 +20,19 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
   # Arguments ####
   ################
 
-  # URL_data_hourly : a dataframe providing IDs of the hourly weather data used to call APIs requests
+  # URL_data_hourly: a dataframe providing IDs of the hourly weather data used to call APIs requests
+    # Must contain at least 2 columns:
+      # - "id"
+      # - "title"
 
-  # POP_sites_MF : a dataframe returned by the CORR_POP_sites_MF_MF function. It contain information about the POP sites and the nearest MF stations.
-     # Must contain at least :
+  # POP_sites_MF: a dataframe returned by the CORR_POP_sites_MF_MF function. It contain information about the POP sites and the nearest MF stations.
+     # Must contain at least 10 columns:
       # - "id" that indicate the place of observation
-      # - "code_dep" which provides the department number where the site is located
       # the ids, names and distance of the first three nearest stations ("id_1", "nom_1", "dist_1" etc.)
 
-  # POP_obs : A dataframe obtained from Geonature containing observations made under POP protocols.
+  # POP_obs: A dataframe obtained from Geonature containing observations made under POP protocols.
      # will be cleaned with this function to only keep observations made since 2020
-     # Must contain at least three columns named :
+     # Must contain at least 3 columns:
       # - "id" which indicates the place of observation
       # - "date_passage" which provides the date of the observation in YYYY-MM-DD format
       # - "heure_debut" which provides the hour of the beginning of the observation in HH-MM
@@ -62,17 +61,17 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
   POP_obs <- POP_obs[POP_obs$date_passage >= 2020,]
   col_POP_obs <- ncol(POP_obs)
   POP_obs <- merge(POP_obs,
-                   POP_sites_MF[,c("id", "code_dep", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")],
+                   POP_sites_MF[,c("id", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")],
                    by = "id")
 
   POP_obs$code_dep <- sprintf("%02d", POP_obs$code_dep)
 
   POP_obs$datetime <- as.POSIXct(strptime(paste(POP_obs$date_passage, POP_obs$heure_debut),"%Y-%m-%d %H:%M"))
-  POP_obs <- POP_obs[!is.na(POP_obs$datetime),] # only keep observations with hour
+  POP_obs <- POP_obs[!is.na(POP_obs$datetime),]
+
 
   # Loop to merge IDs with the API request URLs ####
   period <- NA
-
   cli_progress_bar("Building APIs",
                    total = nrow(POP_obs),
                    clear = F,
@@ -104,13 +103,12 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
   list_extraction <- list()
 
   for (i in 1:1){
-    list_extraction[[i]] <- GET(url =
-                                  paste("https://tabular-api.data.gouv.fr/api/resources/",
-                                        POP_obs$URL_1,
-                                        "/data/csv/?page=1&page_size=20&AAAAMMJJHH__exact=", format(POP_obs$datetime, format = "%Y%m%d%H"),
-                                        "&NUM_POSTE__exact=", POP_obs$id_1,
-                                        sep = "")[i])
-  }
+    list_extraction[[i]] <- GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/", POP_obs$URL_1,
+                                            "/data/csv/?page=1&page_size=20&AAAAMMJJHH__exact=",
+                                            format(POP_obs$datetime, format = "%Y%m%d%H"),
+                                            "&NUM_POSTE__exact=", POP_obs$id_1,
+                                            sep = "")[i])
+    }
 
   POP_obs_completed <- data.frame(matrix(ncol = ncol(POP_obs)+ ncol(read.csv(text = content(list_extraction[[1]],
                                                                                             'text',
@@ -168,12 +166,11 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
                                                                             'text', encoding = "UTF-8"))[c(1:9, 44:45, 48:57, 174:177)])
       }
     }, silent = TRUE)
-    #
+
     POP_obs_completed[i,ncol(POP_obs)+10] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+10])+273.15
     POP_obs_completed[i,ncol(POP_obs)+12] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+12])+273.15
     POP_obs_completed[i,ncol(POP_obs)+16] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+16])+273.15
-    #
-  }
+    }
 
 
   # Loop to extract station informations ####
@@ -202,30 +199,28 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
 
   POP_obs_completed <- POP_obs_completed[,-c((ncol(POP_obs)-5): ncol(POP_obs))]
   POP_obs_completed <- POP_obs_completed[,c(1:col_POP_obs, (ncol(POP_obs_completed)-16):ncol(POP_obs_completed))]
-
 }
 
 
 
-##############
-# Example ####
-##############
-#
-# setwd("~/")
-#
-#
-# # Loading data
-# URL_data <- read.csv("liens-datagouv-meteo_horaire.csv", sep = ",")[,c("id", "title")]
-#
-# POP_sites_MF <- read.csv("POP_sites_MF.csv",
-#                          colClasses = c(id_1 = "character",
-#                                         id_2 = "character",
-#                                         id_3 = "character"))[,c("id", "code_dep", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")] # the object return by the function "CORR_POP_sites_MF_MF"
-#
-# POP_obs<- read.csv("20251215_donnees_hdf.csv", sep =";")[,c("id", "uuid_observation","date_passage", "heure_debut")]
+###############
+## Example ####
+###############
+## 
+#setwd("~/")
 #
 #
+## Loading data
+#URL_data <- read.csv("liens-datagouv-meteo_horaire.csv", sep = ",")[,c("id", "title")]
 #
-# # run
-# MF_hourly <- Extraction_POP_MF_hourly(URL_data = URL_data, POP_sites_MF = POP_sites_MF, POP_obs = POP_obs)
-# MF_hourly
+#POP_sites_MF <- read.csv("POP_sites_MF.csv",
+#                         colClasses = c(id_1 = "character",
+#                                        id_2 = "character",
+#                                        id_3 = "character"))[,c("id", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3")] # the object return by the function "CORR_POP_sites_MF"
+#
+#POP_obs<- read.csv("20251215_donnees_hdf.csv", sep =";")[,c("id","date_passage", "heure_debut")]
+#
+#
+## run
+#MF_hourly <- Extraction_POP_MF_hourly(URL_data = URL_data, POP_sites_MF = POP_sites_MF, POP_obs = POP_obs)
+#MF_hourly
