@@ -197,3 +197,15 @@ This work is licensed under a [Creative Commons Attribution-ShareAlike 4.0 Inter
 [cc-by-sa]: http://creativecommons.org/licenses/by-sa/4.0/
 [cc-by-sa-image]: https://licensebuttons.net/l/by-sa/4.0/88x31.png
 [cc-by-sa-shield]: https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg
+
+Main developer : [Igor Boyer](https://github.com/i-boyer)
+
+Contributors : [Adèle Hurabielle](https://github.com/ahurabielle) and Audrey Trochet
+
+Without the use of Articial Intelligence
+
+With the financial support of [Office Français de la Biodiversité](https://ofb.gouv.fr/)
+
+<img width="256" height="162" alt="image" src="https://github.com/user-attachments/assets/a379dfd2-5144-4a6c-95d2-ecf4749115eb" />
+<img width="197" height="166" alt="image" src="https://github.com/user-attachments/assets/fbbb5c68-a714-42fd-b5e8-3ffdc7f63e17" />
+<img width="175" height="164" alt="image" src="https://github.com/user-attachments/assets/b611c0ce-be28-47ad-9532-4232bec0a01d" />
