@@ -202,7 +202,7 @@ Main developer : [Igor Boyer](https://github.com/i-boyer)
 
 Contributors : [Adèle Hurabielle](https://github.com/ahurabielle) and Audrey Trochet
 
-Without the use of Articial Intelligence
+Without the use of Articial Intelligence: ![Static Badge](https://img.shields.io/badge/no_AI-%E2%98%BA-darkgreen)
 
 With the financial support of [Office Français de la Biodiversité](https://ofb.gouv.fr/)
 
