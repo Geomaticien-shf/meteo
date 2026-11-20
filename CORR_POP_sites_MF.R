@@ -79,8 +79,8 @@ CORR_POP_sites_MF <- function(stations_MF, POP_sites){
   for (i in 1:nrow(POP_sites_coords)){
     cli_progress_update()
 
-    dist_matrix[[i]]  <- st_distance(POP_sites_coords[i,],
-                                     stations_MF_coords)
+    dist_matrix[[i]]  <- round(st_distance(POP_sites_coords[i,],
+                                     stations_MF_coords), digit = 0)
 
     vec_col <- c((ncol(POP_sites)):(ncol(POP_sites)+8))
 
