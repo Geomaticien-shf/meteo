@@ -77,10 +77,10 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
   for (i in 1:nrow(POP_obs)){
     cli_progress_update()
     if(year(POP_obs$date_passage)[i] <= year(Sys.Date())-2){
-      period[i] <- "1950-2024"
+      period[i] <- paste("1950-",year(Sys.Date())-2, sep ="")
     }
     else{
-      period[i] <- "2025-2026"
+      period[i] <- paste(year(Sys.Date())-1,"-", year(Sys.Date()), sep ="")
     }
     POP_obs$code_URL_1[i] <- paste("QUOT_departement_", substr(POP_obs$id_1[i], 1, 2),
                                  "_periode_", period, "_RR-T-Vent", sep = "")[i]
@@ -95,29 +95,14 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
   }
 
 
-
   # Formating for extractions ####
-  list_extraction <- list()
-
-  for (i in 1:1){
-    list_extraction[[i]] <- GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
-                                            POP_obs$URL_1,
-                                            "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
-                                            format(POP_obs$date_passage, format = "%Y%m%d"),
-                                        "&NUM_POSTE__exact=", POP_obs$id_1, sep = "")[i])
-    }
-
-    POP_obs_completed <- data.frame(matrix(ncol = ncol(POP_obs)+ ncol(read.csv(text = content(list_extraction[[1]],
-                                                                                            'text',
-                                                                                            encoding = "UTF-8"))[c(1:21, 58:59)]),
+  list_colMF <- c("X__id", "NUM_POSTE", "NOM_USUEL", "LAT", "LON", "ALTI", "AAAAMMJJ",  "RR", "QRR", "TN", "QTN", "HTN",
+                  "QHTN", "TX", "QTX", "HTX", "QHTX", "TM", "QTM", "TNTXM", "QTNTXM", "DRR", "QDRR")
+  
+  POP_obs_completed <- data.frame(matrix(ncol = ncol(POP_obs)+ length(list_colMF),
                                          nrow = nrow(POP_obs)))
-
-  colnames(POP_obs_completed) <- c(colnames(POP_obs),
-                                   colnames(read.csv(text = content(list_extraction[[i]],
-                                                                    'text',
-                                                                    encoding = "UTF-8"))[c(1:21, 58:59)]))
-
-  remove(list_extraction)
+  
+  colnames(POP_obs_completed) <- c(colnames(POP_obs),list_colMF)
 
 
   # Loop to extract the MF data ####
@@ -130,7 +115,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
   for (i in 1:nrow(POP_obs_completed)){
     try({
       if ((i %% 100) == 0) {
-        Sys.sleep(1)
+        Sys.sleep(1) # Helps avoid server overload. Also, above 100 requests per second, the server blocks the requests to avoid DDOS attacks
       }
       cli_progress_update()
       list_extraction[[i]] <- content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
@@ -153,7 +138,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                         sep = "")[i]), 'text', encoding = "UTF-8")
         }
       
-      POP_obs_completed[i,] <- cbind(POP_obs[i,], read.csv(text = list_extraction[[i]])[c(1:21, 58:59)])
+      POP_obs_completed[i,] <- cbind(POP_obs[i,], read.csv(text = list_extraction[[i]])[list_colMF])
 
       if(is.na(POP_obs_completed$TN[i])){
         POP_obs_completed[i,] <- cbind(POP_obs[i,], read.csv(text = content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
@@ -161,14 +146,14 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                             "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                             format(POP_obs$date_passage, format = "%Y%m%d"),
                                                                                             "&NUM_POSTE__exact=", POP_obs$id_3, sep = "")[i]),
-                                                                            'text', encoding = "UTF-8"))[c(1:21, 58:59)])
+                                                                            'text', encoding = "UTF-8"))[list_colMF])
       }
       }, silent = TRUE)
     
-    POP_obs_completed[i,ncol(POP_obs)+10] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+10])+273.15
-    POP_obs_completed[i,ncol(POP_obs)+14] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+14])+273.15
-    POP_obs_completed[i,ncol(POP_obs)+18] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+18])+273.15
-    POP_obs_completed[i,ncol(POP_obs)+20] <- as.numeric(POP_obs_completed[i,ncol(POP_obs)+20])+273.15
+    POP_obs_completed[i,"TN"] <- as.numeric(POP_obs_completed[i,"TN"])+273.15 # convert TN in K. Allow to avoid negative values.
+    POP_obs_completed[i,"TX"] <- as.numeric(POP_obs_completed[i,"TX"])+273.15 # convert TX in K. Allow to avoid negative values.
+    POP_obs_completed[i,"TM"] <- as.numeric(POP_obs_completed[i,"TM"])+273.15 # convert TM in K. Allow to avoid negative values.
+    POP_obs_completed[i,"TNTXM"] <- as.numeric(POP_obs_completed[i,"TNTXM"])+273.15 # convert TNTXM in K. Allow to avoid negative values.
 
   }
 
@@ -182,7 +167,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
   for (i in 1:nrow(POP_obs_completed)){
     try({
       if ((i %% 100) == 0) {
-        Sys.sleep(1)
+        Sys.sleep(1) # Helps avoid server overload. Also, above 100 requests per second, the server blocks the requests to avoid DDOS attacks
       }
       cli_progress_update()
       POP_obs_completed$Dist[i] <- c(POP_obs_completed$dist_1[i][isTRUE(POP_obs_completed$NUM_POSTE[i] == as.numeric(POP_obs_completed$id_1[i]))],
@@ -208,11 +193,10 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                    format = "{cli::pb_name} {cli::pb_bar} {cli::pb_percent} [{cli::pb_elapsed_clock}] | ETA: {cli::pb_eta}")
   
 
-
   for(i in 1:nrow(POP_obs_completed_GLO)){
     try({
       if ((i %% 100) == 0) {
-        Sys.sleep(1)
+        Sys.sleep(1) # Helps avoid server overload. Also, above 100 requests per second, the server blocks the requests to avoid DDOS attacks
       }
       cli_progress_update()
       if (POP_obs_completed$station[i] == "Station_1"){
@@ -223,7 +207,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
                                                                                                           "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
-                                                                                          'text', encoding = "UTF-8"))[,c(16:17)])
+                                                                                          'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])
       } else if (POP_obs_completed$station[i] == "Station_2"){
         POP_obs_completed_GLO[i,] <- cbind(POP_obs_completed[i,], read.csv(text = content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
                                                                                                           URL_data[URL_data$title == paste("QUOT_departement_",
@@ -232,7 +216,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
                                                                                                           "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
-                                                                                          'text', encoding = "UTF-8"))[,c(16:17)])
+                                                                                          'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])
       } else {
         POP_obs_completed_GLO[i,] <- cbind(POP_obs_completed[i,], read.csv(text = content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
                                                                                                           URL_data[URL_data$title == paste("QUOT_departement_", substr(POP_obs_completed$id_3[i], 1, 2),
@@ -240,10 +224,10 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
                                                                                                           "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
-                                                                                          'text', encoding = "UTF-8"))[,c(16:17)])}
+                                                                                          'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])}
     }, silent = TRUE)
   }
-
+  
   POP_obs_completed_GLO <- POP_obs_completed_GLO[,c(1:(ncol(POP_obs_completed_GLO)-4),
                                                     ncol(POP_obs_completed_GLO)-1,
                                                     ncol(POP_obs_completed_GLO),
