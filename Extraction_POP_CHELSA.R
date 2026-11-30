@@ -45,8 +45,9 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
   # Warnings #
   ############
 
+  # Prerequisites for Windows :
   # To install the package Rchelsa R need GIT.
-  # Please first install git.exe from https://git-scm.com/install/windows (or sudo apt-get install git for Ubuntu)
+  # Please first install git.exe from https://git-scm.com/install/windows
   # Then provide the path in R options:
   #   “Tools” -> “Global Options” -> “Git / SVN” -> Provide Git executable directory
 
@@ -60,6 +61,17 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
 
   if(!require("Rchelsa",character.only = TRUE)) install_git("https://gitlabext.wsl.ch/karger/rchelsa.git")
   library("Rchelsa",character.only = TRUE)
+
+  # Prerequisites for Linux :
+  # Prefer the use of these packages
+  #install.packages("remotes")
+  #remotes::install_gitlab("karger/rchelsa", host = "https://gitlabext.wsl.ch")
+  #library("Rchelsa",character.only = TRUE)
+  #requiredPackages <-  c('terra','cli', 'lubridate')
+  #for(p in requiredPackages){
+  #  if(!require(p,character.only = TRUE)) install.packages(p)
+  # library(p,character.only = TRUE)
+  #}
 
 
   # Data manipulation ####
