@@ -233,7 +233,8 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                     ncol(POP_obs_completed_GLO),
                                                     ncol(POP_obs_completed_GLO)-3,
                                                     ncol(POP_obs_completed_GLO)-2)]
-  POP_obs_completed_GLO
+  POP_obs_completed_GLO$date_passage <- POP_obs$date_passage
+  POP_obs_completed_GLO <- POP_obs_completed_GLO[,colnames(POP_obs_completed_GLO)[!(colnames(POP_obs_completed_GLO) %in% colnames(POP_sites_MF) | colnames(POP_obs_completed_GLO) %in% c("code_URL_1", "code_URL_2", "code_URL_3", "URL_1", "URL_2", "URL_3"))]]
   }
 
 
