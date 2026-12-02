@@ -183,8 +183,7 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
     }, silent = TRUE)
   }
 
-  POP_obs_completed <- POP_obs_completed[,-c((ncol(POP_obs)-5): ncol(POP_obs))]
-  POP_obs_completed <- POP_obs_completed[,c(1:col_POP_obs, (ncol(POP_obs_completed)-16):ncol(POP_obs_completed))]
+  POP_obs_completed <- POP_obs_completed[,colnames(POP_obs_completed)[!(colnames(POP_obs_completed) %in% c("code_URL_1", "code_URL_2", "code_URL_3", "URL_1", "URL_2", "URL_3", "id_1", "nom_1", "dist_1", "id_2", "nom_2", "dist_2", "id_3", "nom_3", "dist_3", "datetime", "X__id","NUM_POSTE", "NOM_USUEL", "LAT", "LON", "ALTI", "AAAAMMJJHH"))]]
 }
 
 
