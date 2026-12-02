@@ -90,9 +90,9 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
                                    "_periode_", period, sep = "")[i]
     POP_obs$code_URL_3[i] <- paste("HOR_departement_", substr(POP_obs$id_3[i], 1, 2),
                                    "_periode_", period, sep = "")[i]
-    POP_obs$URL_1[i] <- URL_data[URL_data$title == POP_obs$code_URL_1[i], 1]
-    POP_obs$URL_2[i] <- URL_data[URL_data$title == POP_obs$code_URL_2[i], 1]
-    POP_obs$URL_3[i] <- URL_data[URL_data$title == POP_obs$code_URL_3[i], 1]
+    POP_obs$URL_1[i] <- URL_data_hourly[URL_data_hourly$title == POP_obs$code_URL_1[i], 1]
+    POP_obs$URL_2[i] <- URL_data_hourly[URL_data_hourly$title == POP_obs$code_URL_2[i], 1]
+    POP_obs$URL_3[i] <- URL_data_hourly[URL_data_hourly$title == POP_obs$code_URL_3[i], 1]
 
   }
 
@@ -208,5 +208,5 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
 #
 #
 ## run
-#MF_hourly <- Extraction_POP_MF_hourly(URL_data = URL_data, POP_sites_MF = POP_sites_MF, POP_obs = POP_obs)
+#MF_hourly <- Extraction_POP_MF_hourly(URL_data_hourly = URL_data, POP_sites_MF = POP_sites_MF, POP_obs = POP_obs)
 #MF_hourly
