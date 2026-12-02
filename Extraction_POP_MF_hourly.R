@@ -65,7 +65,7 @@ Extraction_POP_MF_hourly <- function(URL_data_hourly, POP_sites_MF, POP_obs){
                    by = "id")
 
 
-  POP_obs$datetime <- as.POSIXct(strptime(paste(POP_obs$date_passage, POP_obs$heure_debut),"%Y-%m-%d %H:%M"))
+  POP_obs$datetime <- with_tz(as.POSIXct(strptime(paste(POP_obs$date_passage, POP_obs$heure_debut),"%Y-%m-%d %H:%M")), "UTC")
   POP_obs <- POP_obs[!is.na(POP_obs$datetime),]
 
 
