@@ -87,28 +87,28 @@ Extraction_POP_CHELSA <- function(POP_obs_completed, POP_sites){
   for(i in 1:nrow(POP_obs_completed)){
     cli_progress_update()
 
-    POP_obs_completed$tas_chelsa[i] <- getChelsa("tas", coords = data.frame(lon = c(POP_obs_completed$y_wgs[i]),
-                                                                            lat = c(POP_obs_completed$x_wgs[i])),
+    POP_obs_completed$tas_chelsa[i] <- getChelsa("tas", coords = data.frame(lon = c(POP_obs_completed$x_wgs[i]),
+                                                                            lat = c(POP_obs_completed$y_wgs[i])),
                                                  date = as_date(POP_obs_completed$date_passage[i]),
                                                  dataset = "chelsa-daily")[[2]]
 
-    POP_obs_completed$tasmax_chelsa[i] <- getChelsa("tasmax", coords = data.frame(lon = c(POP_obs_completed$y_wgs[i]),
-                                                                                  lat = c(POP_obs_completed$x_wgs[i])),
+    POP_obs_completed$tasmax_chelsa[i] <- getChelsa("tasmax", coords = data.frame(lon = c(POP_obs_completed$x_wgs[i]),
+                                                                                  lat = c(POP_obs_completed$y_wgs[i])),
                                                     date = as_date(POP_obs_completed$date_passage[i]),
                                                     dataset = "chelsa-daily")[[2]]
 
-    POP_obs_completed$tasmin_chelsa[i] <- getChelsa("tasmin", coords = data.frame(lon = c(POP_obs_completed$y_wgs[i]),
-                                                                                  lat = c(POP_obs_completed$x_wgs[i])),
+    POP_obs_completed$tasmin_chelsa[i] <- getChelsa("tasmin", coords = data.frame(lon = c(POP_obs_completed$x_wgs[i]),
+                                                                                  lat = c(POP_obs_completed$y_wgs[i])),
                                                     date = as_date(POP_obs_completed$date_passage[i]),
                                                     dataset = "chelsa-daily")[[2]]
 
-    POP_obs_completed$prec_chelsa[i] <- getChelsa("prec", coords = data.frame(lon = c(POP_obs_completed$y_wgs[i]),
-                                                                              lat = c(POP_obs_completed$x_wgs[i])),
+    POP_obs_completed$prec_chelsa[i] <- getChelsa("prec", coords = data.frame(lon = c(POP_obs_completed$x_wgs[i]),
+                                                                              lat = c(POP_obs_completed$y_wgs[i])),
                                                   date = as_date(POP_obs_completed$date_passage[i]),
                                                   dataset = "chelsa-daily")[[2]]
 
-    POP_obs_completed$rsds_chelsa[i] <- getChelsa("rsds", coords = data.frame(lon = c(POP_obs_completed$y_wgs[i]),
-                                                                              lat = c(POP_obs_completed$x_wgs[i])),
+    POP_obs_completed$rsds_chelsa[i] <- getChelsa("rsds", coords = data.frame(lon = c(POP_obs_completed$x_wgs[i]),
+                                                                              lat = c(POP_obs_completed$y_wgs[i])),
                                                   date = as_date(POP_obs_completed$date_passage[i]),
                                                   dataset = "chelsa-daily")[[2]]
 
