@@ -206,7 +206,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                                                            "_periode_", period, "_autres-parametres", sep = "")[i], 1],
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
-                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
+                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[i]),
                                                                                           'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])
       } else if (POP_obs_completed$station[i] == "Station_2"){
         POP_obs_completed_GLO[i,] <- cbind(POP_obs_completed[i,], read.csv(text = content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
@@ -215,7 +215,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                                                            "_periode_", period, "_autres-parametres", sep = "")[i], 1],
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
-                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
+                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[i]),
                                                                                           'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])
       } else {
         POP_obs_completed_GLO[i,] <- cbind(POP_obs_completed[i,], read.csv(text = content(GET(url = paste("https://tabular-api.data.gouv.fr/api/resources/",
@@ -223,7 +223,7 @@ Extraction_POP_MF_daily <- function(URL_data, POP_sites_MF, POP_obs){
                                                                                                                                            "_periode_", period, "_autres-parametres", sep = "")[i], 1],
                                                                                                           "/data/csv/?page=1&page_size=20&AAAAMMJJ__exact=",
                                                                                                           format(POP_obs$date_passage, format = "%Y%m%d"),
-                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[1]),
+                                                                                                          "&NUM_POSTE__exact=", POP_obs_completed$NUM_POSTE[i], sep = "")[i]),
                                                                                           'text', encoding = "UTF-8"))[,c("GLOT", "QGLOT")])}
     }, silent = TRUE)
   }
